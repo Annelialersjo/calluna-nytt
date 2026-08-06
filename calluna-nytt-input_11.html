@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calluna Nytt – Inlämning</title>
+<style>
+  :root{
+    --ljunglila:#884d7d;
+    --ljunglila-dark:#6d3d64;
+    --tallgron:#52aa82;
+    --tallgron-dark:#3f8968;
+    --himmelbla:#4e7fa6;
+    --sandbeige:#f4efe4;
+    --sandbeige-dark:#e9e0cd;
+    --antracit:#2e2e2e;
+    --white:#ffffff;
+    --ok:#3f8968;
+    --waiting:#b08a3e;
+    --danger:#b03e3e;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:Arial, Helvetica, sans-serif;
+    background:var(--sandbeige);
+    color:var(--antracit);
+  }
+  .app{
+    max-width:760px;
+    margin:0 auto;
+    padding:28px 20px 60px;
+  }
+  .masthead{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    border-bottom:3px solid var(--ljunglila);
+    padding-bottom:14px;
+    margin-bottom:6px;
+  }
+  .masthead h1{
+    font-size:1.5rem;
+    margin:0;
+    color:var(--ljunglila-dark);
+    letter-spacing:0.3px;
+  }
+  .masthead .week{
+    font-size:0.85rem;
+    color:var(--antracit);
+    opacity:0.75;
+    text-align:right;
+  }
+  .deadline{
+    font-size:0.85rem;
+    color:var(--waiting);
+    margin:0 0 22px;
+  }
+  .tabs{
+    display:flex;
+    gap:6px;
+    margin-bottom:20px;
+  }
+  .tab{
+    flex:1;
+    padding:10px 12px;
+    text-align:center;
+    border:none;
+    border-radius:8px 8px 0 0;
+    background:var(--sandbeige-dark);
+    color:var(--antracit);
+    font-size:0.9rem;
+    font-weight:bold;
+    cursor:pointer;
+    opacity:0.7;
+  }
+  .tab.active{
+    background:var(--white);
+    opacity:1;
+    color:var(--ljunglila-dark);
+    box-shadow:0 -2px 0 var(--ljunglila) inset;
+  }
+  .panel{
+    background:var(--white);
+    border-radius:0 0 10px 10px;
+    padding:24px;
+    box-shadow:0 1px 3px rgba(0,0,0,0.08);
+  }
+  .field-label{
+    display:block;
+    font-size:0.82rem;
+    font-weight:bold;
+    margin:0 0 6px;
+    color:var(--antracit);
+  }
+  select{
+    width:100%;
+    padding:10px;
+    font-size:0.95rem;
+    border:1px solid var(--sandbeige-dark);
+    border-radius:6px;
+    margin-bottom:18px;
+    font-family:Arial, Helvetica, sans-serif;
+    background:var(--white);
+  }
+  optgroup{font-weight:bold;}
+  textarea{
+    width:100%;
+    min-height:90px;
+    padding:10px;
+    font-size:0.95rem;
+    border:1px solid var(--sandbeige-dark);
+    border-radius:6px;
+    font-family:Arial, Helvetica, sans-serif;
+    resize:vertical;
+    margin-bottom:16px;
+  }
+  textarea:focus, select:focus{
+    outline:2px solid var(--ljunglila);
+    outline-offset:1px;
+  }
+  .subfield-tag{
+    display:inline-block;
+    font-size:0.72rem;
+    font-weight:bold;
+    color:var(--white);
+    background:var(--tallgron);
+    padding:2px 8px;
+    border-radius:4px;
+    margin-bottom:6px;
+  }
+  .banner{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:var(--himmelbla);
+    color:var(--white);
+    text-decoration:none;
+    padding:12px 14px;
+    border-radius:8px;
+    font-size:0.85rem;
+    margin-bottom:20px;
+  }
+  .banner:hover{background:#3f6c8f;}
+  .banner .icon{font-size:1.1rem;}
+  button.primary{
+    background:var(--ljunglila);
+    color:var(--white);
+    border:none;
+    padding:12px 22px;
+    border-radius:7px;
+    font-size:0.95rem;
+    font-weight:bold;
+    cursor:pointer;
+  }
+  button.primary:hover{background:var(--ljunglila-dark);}
+  button.secondary{
+    background:var(--sandbeige-dark);
+    color:var(--antracit);
+    border:none;
+    padding:12px 22px;
+    border-radius:7px;
+    font-size:0.9rem;
+    cursor:pointer;
+  }
+  button.danger-outline{
+    background:transparent;
+    color:var(--danger);
+    border:1px solid var(--danger);
+    padding:11px 20px;
+    border-radius:7px;
+    font-size:0.9rem;
+    cursor:pointer;
+  }
+  button.danger-outline:hover{background:#fbeaea;}
+  .status-msg{
+    margin-top:14px;
+    font-size:0.85rem;
+    color:var(--ok);
+    min-height:1.2em;
+  }
+  .status-list{
+    list-style:none;
+    padding:0;
+    margin:0 0 22px;
+  }
+  .status-list li{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:9px 4px;
+    border-bottom:1px solid var(--sandbeige-dark);
+    font-size:0.9rem;
+  }
+  .status-list li:last-child{border-bottom:none;}
+  .pill{
+    font-size:0.72rem;
+    font-weight:bold;
+    padding:3px 9px;
+    border-radius:20px;
+    white-space:nowrap;
+  }
+  .pill.done{background:#e3f2ea;color:var(--ok);}
+  .pill.waiting{background:#f6ecd8;color:var(--waiting);}
+  .compiled-wrap{
+    margin-top:6px;
+  }
+  .compiled-box{
+    border:1px solid var(--sandbeige-dark);
+    border-radius:8px;
+    padding:16px 18px;
+    background:var(--sandbeige);
+    font-size:0.9rem;
+    line-height:1.5;
+    max-height:420px;
+    overflow-y:auto;
+  }
+  .compiled-box h3{
+    color:var(--ljunglila-dark);
+    font-size:0.95rem;
+    margin:16px 0 4px;
+  }
+  .compiled-box h3:first-child{margin-top:0;}
+  .compiled-box p{margin:0 0 10px;white-space:pre-wrap;}
+  .empty-note{
+    color:var(--antracit);
+    opacity:0.6;
+    font-style:italic;
+    font-size:0.85rem;
+  }
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+  .saved-at{font-size:0.78rem;color:var(--antracit);opacity:0.6;margin-top:-8px;margin-bottom:14px;}
+  .week-select-row{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+  .week-select-row label{font-size:0.82rem;font-weight:bold;white-space:nowrap;}
+  .week-select-row select{margin-bottom:0;}
+  .group-heading{
+    font-size:0.75rem;
+    font-weight:bold;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    color:var(--ljunglila-dark);
+    margin:26px 0 10px;
+    padding-bottom:6px;
+    border-bottom:1px solid var(--sandbeige-dark);
+  }
+  .group-heading:first-child{margin-top:6px;}
+  .section-card{
+    border:1px solid var(--sandbeige-dark);
+    border-radius:8px;
+    padding:16px;
+    margin-bottom:14px;
+  }
+  .section-card h3{
+    font-size:0.95rem;
+    margin:0 0 12px;
+    color:var(--antracit);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="masthead">
+    <h1>Calluna Nytt</h1>
+    <div class="week" id="weekLabel"></div>
+  </div>
+  <p class="deadline">Fyll i senast torsdag kl. 15:00 för veckans utskick.</p>
+
+  <div class="tabs">
+    <button class="tab active" id="tabFill" onclick="showView('fill')">Skicka in mitt avsnitt</button>
+    <button class="tab" id="tabCompile" onclick="showView('compile')">Sammanställning</button>
+  </div>
+
+  <div class="panel" id="viewFill">
+    <div class="btn-row" style="margin-bottom:16px;">
+      <button class="secondary" onclick="renderAllSections()">Uppdatera</button>
+      <span class="saved-at" style="margin:0;">Alla avsnitt visas nedan – ni ser varandras text live.</span>
+    </div>
+
+    <a class="banner" href="https://callunaab.sharepoint.com/teams/Konsultchefsgruppen/Delade%20dokument/Forms/AllItems.aspx?id=%2Fteams%2FKonsultchefsgruppen%2FDelade%20dokument%2FAllm%C3%A4nt%2F16%2E%20Calluna%20Nytt%20Bilder&viewid=289e5db8%2Df052%2D4c79%2D9c1a%2D40b1723e8d97&p=true&ct=1768988135435&or=Teams%2DHL&ga=1&LOF=1" target="_blank" rel="noopener">
+      <span class="icon">📷</span>
+      <span>Lägg gärna in en bild i mappen "16. Calluna Nytt" (Konsultchefsgruppen) på SharePoint</span>
+    </a>
+
+    <div id="formArea"></div>
+  </div>
+
+  <div class="panel" id="viewCompile" style="display:none;">
+    <div class="week-select-row">
+      <label for="weekSelect">Vecka</label>
+      <select id="weekSelect" onchange="loadCompiled()"></select>
+    </div>
+    <ul class="status-list" id="statusList"></ul>
+    <div class="btn-row" style="margin-bottom:14px;">
+      <button class="secondary" onclick="loadCompiled()">Uppdatera</button>
+      <button class="primary" onclick="copyCompiled()">Kopiera text</button>
+    </div>
+    <div class="compiled-wrap">
+      <div class="compiled-box" id="compiledBox"></div>
+    </div>
+    <div class="status-msg" id="compileStatusMsg"></div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getFirestore, doc, getDoc, setDoc, collection, getDocs
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBPJG6aulPJmC5vBejvmc80T4ek7jDT8LA",
+  authDomain: "calluna-nytt.firebaseapp.com",
+  projectId: "calluna-nytt",
+  storageBucket: "calluna-nytt.firebasestorage.app",
+  messagingSenderId: "227915408734",
+  appId: "1:227915408734:web:3164d323b66df7955a9bcf",
+  measurementId: "G-VWB1EETSVG"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const SUBMISSIONS_COLLECTION = 'submissions';
+
+// Thin wrapper so the rest of the app can keep using the same get/set/list shape
+async function fsGet(key){
+  const snap = await getDoc(doc(db, SUBMISSIONS_COLLECTION, key));
+  if(!snap.exists()) return null;
+  return { value: snap.data().value };
+}
+async function fsSet(key, value){
+  await setDoc(doc(db, SUBMISSIONS_COLLECTION, key), { value, savedAt: new Date().toISOString() });
+  return { key, value };
+}
+async function fsListKeys(prefix){
+  const snap = await getDocs(collection(db, SUBMISSIONS_COLLECTION));
+  const keys = [];
+  snap.forEach(d=>{ if(!prefix || d.id.startsWith(prefix)) keys.push(d.id); });
+  return { keys };
+}
+
+const SECTIONS = [
+  {id:'inledning', group:'Inledning', title:'Inledning', type:'single'},
+  {id:'centrala_verk', group:'Konsultgrupper', title:'Konsultgrupp Centrala verk (Alexander Schäpers)', type:'double'},
+  {id:'samhalle', group:'Konsultgrupper', title:'Konsultgrupp Samhälle (Kristin Beecken)', type:'double'},
+  {id:'miljoanalys', group:'Konsultgrupper', title:'Konsultgrupp Miljöanalys (Malin Olbers)', type:'double'},
+  {id:'energi', group:'Konsultgrupper', title:'Konsultgrupp Energi (Hannah Norman t.f.)', type:'double'},
+  {id:'naturresurser', group:'Konsultgrupper', title:'Konsultgrupp Naturresurser (Eva Amnéus)', type:'double'},
+  {id:'forsaljning_kund', group:'Övriga avsnitt', title:'Försäljning & kund', type:'single'},
+  {id:'synlighet', group:'Övriga avsnitt', title:'Synlighet & kommunikation', type:'single'},
+  {id:'organisation', group:'Övriga avsnitt', title:'Organisation, arbetsmiljö och personal', type:'single'},
+  {id:'trivsel', group:'Övriga avsnitt', title:'Trivsel & trevligheter', type:'single'},
+  {id:'ekonomi', group:'Övriga avsnitt', title:'Ekonomi', type:'single'},
+  {id:'it', group:'Övriga avsnitt', title:'IT', type:'single'},
+  {id:'ledningssystemet', group:'Övriga avsnitt', title:'Vårt sätt att arbeta – Ledningssystemet', type:'single'},
+  {id:'ai', group:'Övriga avsnitt', title:'AI', type:'single'},
+];
+
+function getWeekKey(baseDate){
+  const d = baseDate ? new Date(baseDate) : new Date();
+  const day = d.getDay(); // 0=sun..6=sat, friday=5
+  const diff = (5 - day + 7) % 7;
+  const friday = new Date(d);
+  friday.setDate(d.getDate() + diff);
+  const y = friday.getFullYear();
+  const m = String(friday.getMonth()+1).padStart(2,'0');
+  const dd = String(friday.getDate()).padStart(2,'0');
+  return {key:`${y}-${m}-${dd}`, label:`${dd}/${m}/${y}`};
+}
+const WEEK = getWeekKey();
+document.getElementById('weekLabel').textContent = `Utskick fredag ${WEEK.label}`;
+
+function storageKey(sectionId, weekKey){
+  return `submission:${weekKey || WEEK.key}:${sectionId}`;
+}
+
+function weekKeyToLabel(weekKey){
+  const [y,m,dd] = weekKey.split('-');
+  return `Fredag ${dd}/${m}/${y}`;
+}
+
+renderAllSections();
+
+function showView(view){
+  document.getElementById('viewFill').style.display = view==='fill' ? 'block' : 'none';
+  document.getElementById('viewCompile').style.display = view==='compile' ? 'block' : 'none';
+  document.getElementById('tabFill').classList.toggle('active', view==='fill');
+  document.getElementById('tabCompile').classList.toggle('active', view==='compile');
+  if(view==='compile') initCompileView();
+}
+
+async function renderAllSections(){
+  const area = document.getElementById('formArea');
+  area.innerHTML = '<p class="empty-note">Hämtar avsnitt...</p>';
+
+  let existingData = {};
+  try{
+    existingData = await fetchAllSubmissions(WEEK.key);
+  }catch(e){ existingData = {}; }
+
+  area.innerHTML = '';
+  let currentGroup = null;
+
+  SECTIONS.forEach(s=>{
+    if(s.group !== currentGroup){
+      currentGroup = s.group;
+      const h = document.createElement('div');
+      h.className = 'group-heading';
+      h.textContent = currentGroup;
+      area.appendChild(h);
+    }
+
+    const existing = existingData[s.id] || null;
+    const card = document.createElement('div');
+    card.className = 'section-card';
+
+    let fieldsHtml;
+    if(s.type === 'double'){
+      fieldsHtml = `
+        <span class="subfield-tag">Leveranser &amp; samarbeten</span>
+        <textarea id="f_leveranser_${s.id}" placeholder="Skriv din text här...">${existing?escapeHtml(existing.leveranser||''):''}</textarea>
+        <span class="subfield-tag">Kund &amp; försäljning</span>
+        <textarea id="f_kund_${s.id}" placeholder="Skriv din text här...">${existing?escapeHtml(existing.kund||''):''}</textarea>
+      `;
+    }else{
+      fieldsHtml = `
+        <textarea id="f_text_${s.id}" placeholder="Skriv din text här...">${existing?escapeHtml(existing.text||''):''}</textarea>
+      `;
+    }
+
+    card.innerHTML = `
+      <h3>${s.title}</h3>
+      ${fieldsHtml}
+      <div class="saved-at" id="savedNote_${s.id}">${existing && existing.updatedAt ? `Senast sparat: ${new Date(existing.updatedAt).toLocaleString('sv-SE')}` : ''}</div>
+    `;
+
+    const btnRow = document.createElement('div');
+    btnRow.className = 'btn-row';
+    const saveBtn = document.createElement('button');
+    saveBtn.className = 'primary';
+    saveBtn.textContent = 'Spara';
+    saveBtn.onclick = ()=>saveSection(s.id, s.type);
+    btnRow.appendChild(saveBtn);
+    card.appendChild(btnRow);
+
+    const msg = document.createElement('div');
+    msg.className = 'status-msg';
+    msg.id = `saveMsg_${s.id}`;
+    card.appendChild(msg);
+
+    area.appendChild(card);
+  });
+}
+
+function escapeHtml(str){
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+async function saveSection(id, type){
+  const msg = document.getElementById(`saveMsg_${id}`);
+  let payload = {updatedAt: new Date().toISOString()};
+  if(type==='double'){
+    payload.leveranser = document.getElementById(`f_leveranser_${id}`).value.trim();
+    payload.kund = document.getElementById(`f_kund_${id}`).value.trim();
+  }else{
+    payload.text = document.getElementById(`f_text_${id}`).value.trim();
+  }
+  try{
+    const result = await fsSet(storageKey(id), JSON.stringify(payload));
+    if(result){
+      msg.textContent = 'Sparat!';
+      msg.style.color = '#3f8968';
+      const savedNote = document.getElementById(`savedNote_${id}`);
+      if(savedNote) savedNote.textContent = `Senast sparat: ${new Date(payload.updatedAt).toLocaleString('sv-SE')}`;
+    }else{
+      msg.textContent = 'Kunde inte spara. Försök igen.';
+      msg.style.color = '#b03e3e';
+    }
+  }catch(e){
+    msg.textContent = 'Kunde inte spara. Försök igen.';
+    msg.style.color = '#b03e3e';
+  }
+}
+
+async function fetchAllSubmissions(weekKey){
+  const data = {};
+  for(const s of SECTIONS){
+    try{
+      const res = await fsGet(storageKey(s.id, weekKey));
+      if(res && res.value) data[s.id] = JSON.parse(res.value);
+    }catch(e){ /* not yet submitted */ }
+  }
+  return data;
+}
+
+async function listAvailableWeeks(){
+  const weeks = new Set();
+  weeks.add(WEEK.key);
+  try{
+    const res = await fsListKeys('submission:');
+    if(res && res.keys){
+      res.keys.forEach(k=>{
+        const parts = k.split(':');
+        if(parts.length>=3) weeks.add(parts[1]);
+      });
+    }
+  }catch(e){ /* ignore */ }
+  return Array.from(weeks).sort().reverse();
+}
+
+async function initCompileView(){
+  const sel = document.getElementById('weekSelect');
+  const weeks = await listAvailableWeeks();
+  const prevValue = sel.value;
+  sel.innerHTML = '';
+  weeks.forEach(w=>{
+    const opt = document.createElement('option');
+    opt.value = w;
+    opt.textContent = w===WEEK.key ? `${weekKeyToLabel(w)} (aktuell vecka)` : weekKeyToLabel(w);
+    sel.appendChild(opt);
+  });
+  if(prevValue && weeks.includes(prevValue)){
+    sel.value = prevValue;
+  }else{
+    sel.value = WEEK.key;
+  }
+  loadCompiled();
+}
+
+async function loadCompiled(){
+  const statusMsg = document.getElementById('compileStatusMsg');
+  statusMsg.textContent = 'Hämtar...';
+  const selectedWeek = document.getElementById('weekSelect').value || WEEK.key;
+  const data = await fetchAllSubmissions(selectedWeek);
+  renderStatusList(data);
+  renderCompiledBox(data);
+  statusMsg.textContent = '';
+}
+
+function renderStatusList(data){
+  const list = document.getElementById('statusList');
+  list.innerHTML = '';
+  SECTIONS.forEach(s=>{
+    const submitted = !!data[s.id];
+    const li = document.createElement('li');
+    li.innerHTML = `<span>${s.title}</span><span class="pill ${submitted?'done':'waiting'}">${submitted?'Inlämnat':'Väntar'}</span>`;
+    list.appendChild(li);
+  });
+}
+
+function renderCompiledBox(data){
+  const box = document.getElementById('compiledBox');
+  box.innerHTML = '';
+  let anyContent = false;
+  SECTIONS.forEach(s=>{
+    const d = data[s.id];
+    if(!d) return;
+    if(s.type==='double'){
+      if(!(d.leveranser||d.kund)) return;
+      anyContent = true;
+      const h = document.createElement('h3');
+      h.textContent = s.title;
+      box.appendChild(h);
+      if(d.leveranser){
+        const p = document.createElement('p');
+        p.textContent = d.leveranser;
+        box.appendChild(p);
+      }
+      if(d.kund){
+        const p = document.createElement('p');
+        p.textContent = d.kund;
+        box.appendChild(p);
+      }
+    }else{
+      if(!d.text) return;
+      anyContent = true;
+      const h = document.createElement('h3');
+      h.textContent = s.title;
+      box.appendChild(h);
+      const p = document.createElement('p');
+      p.textContent = d.text;
+      box.appendChild(p);
+    }
+  });
+  if(!anyContent){
+    box.innerHTML = '<p class="empty-note">Inga avsnitt inlämnade ännu för denna vecka.</p>';
+  }
+}
+
+async function copyCompiled(){
+  const box = document.getElementById('compiledBox');
+  const statusMsg = document.getElementById('compileStatusMsg');
+  const htmlContent = box.innerHTML;
+  const plainText = box.innerText;
+  try{
+    if(navigator.clipboard && window.ClipboardItem){
+      const item = new ClipboardItem({
+        'text/html': new Blob([htmlContent], {type:'text/html'}),
+        'text/plain': new Blob([plainText], {type:'text/plain'})
+      });
+      await navigator.clipboard.write([item]);
+      statusMsg.textContent = 'Kopierat (med fetstil)!';
+    }else{
+      await navigator.clipboard.writeText(plainText);
+      statusMsg.textContent = 'Kopierat som text!';
+    }
+    statusMsg.style.color = '#3f8968';
+  }catch(e){
+    try{
+      await navigator.clipboard.writeText(plainText);
+      statusMsg.textContent = 'Kopierat som text!';
+      statusMsg.style.color = '#3f8968';
+    }catch(e2){
+      statusMsg.textContent = 'Kunde inte kopiera automatiskt – markera texten ovan manuellt.';
+      statusMsg.style.color = '#b03e3e';
+    }
+  }
+}
+
+// Module scripts don't attach top-level functions to window automatically,
+// but the HTML above calls these via inline onclick/onchange attributes.
+window.showView = showView;
+window.renderAllSections = renderAllSections;
+window.loadCompiled = loadCompiled;
+window.copyCompiled = copyCompiled;
+</script>
+</body>
+</html>
