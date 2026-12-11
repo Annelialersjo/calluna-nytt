@@ -229,6 +229,8 @@
     font-style:italic;
     font-size:0.85rem;
   }
+  .group-help{margin:4px 0 16px;}
+  .group-help .group-help-title{font-weight:bold;font-size:0.95rem;margin-bottom:8px;}
   .section-help{background:#f4efe4;border-left:3px solid #57a087;border-radius:6px;padding:10px 14px;margin:0 0 12px;font-size:0.88rem;line-height:1.45;}
   .section-help p{margin:0 0 6px;}
   .section-help .help-tips-label{margin-top:8px;font-weight:600;}
@@ -416,6 +418,24 @@ const HELP = {
   }
 };
 
+// Hjälptext som visas under en grupprubrik i formuläret
+const GROUP_HELP = {
+  "Strategin i praktiken": {
+    "rubrik": "Våra sex satsningar 2027 – varje vecka i fokus",
+    "stycken": [
+      "Under 2027 arbetar vi med sex satsningar: Marknadsledarskap, Skala genom Myllium, Datadriven leverans, Mätbar effekt, Människor & kultur och Lönsam tillväxt.",
+      "Varje vecka väljer vi ut 1–2 av dem. På så sätt får vi rullande och återkommande information om hur strategin blir verklighet i vardagen, utan att varje brev behöver täcka allt.",
+      "Skriv gärna om något konkret: ett kundmöte, ett försök med AI, ett samarbete med ett systerbolag eller ett resultat ute i naturen. Det behöver inte vara stort, och korta exempel är välkomna. Har du något som passar en satsning som inte är i fokus den här veckan? Skriv ändå, så sparar vi det till när den är aktuell."
+    ]
+  }
+};
+
+function groupHelpHtml(group){
+  const g = GROUP_HELP[group];
+  if(!g) return '';
+  return `<div class="section-help group-help"><p class="group-help-title">${escapeHtml(g.rubrik)}</p>${g.stycken.map(p=>`<p>${escapeHtml(p)}</p>`).join('')}</div>`;
+}
+
 function helpHtml(id){
   const h = HELP[id];
   if(!h) return '';
@@ -474,6 +494,8 @@ async function renderAllSections(){
       h.className = 'group-heading';
       h.textContent = currentGroup;
       area.appendChild(h);
+      const gh = groupHelpHtml(currentGroup);
+      if(gh){ const gd = document.createElement('div'); gd.innerHTML = gh; area.appendChild(gd.firstElementChild); }
     }
 
     const existing = existingData[s.id] || null;
