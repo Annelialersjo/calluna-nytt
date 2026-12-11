@@ -228,6 +228,11 @@
     font-style:italic;
     font-size:0.85rem;
   }
+  .section-help{background:#f4efe4;border-left:3px solid #57a087;border-radius:6px;padding:10px 14px;margin:0 0 12px;font-size:0.88rem;line-height:1.45;}
+  .section-help p{margin:0 0 6px;}
+  .section-help .help-tips-label{margin-top:8px;font-weight:600;}
+  .section-help ul{margin:0;padding-left:20px;}
+  .section-help li{margin:2px 0;}
   .btn-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
   .saved-at{font-size:0.78rem;color:var(--antracit);opacity:0.6;margin-top:-8px;margin-bottom:14px;}
   .week-select-row{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
@@ -355,7 +360,69 @@ const SECTIONS = [
   {id:'datadriven_leverans', group:'Övriga avsnitt', title:'Datadriven leverans', type:'single'},
   {id:'matbar_effekt', group:'Övriga avsnitt', title:'Mätbar effekt', type:'single'},
   {id:'manniskor_kultur', group:'Övriga avsnitt', title:'Människor & kultur', type:'single'},
+  {id:'lonsam_tillvaxt', group:'Övriga avsnitt', title:'Lönsam tillväxt', type:'single'},
 ];
+
+// Hjälptexter till de sex satsningarna 2027 (visas under rubriken i formuläret)
+const HELP = {
+  "marknadsledarskap": {
+    "mal": "Kunden väljer oss i första hand. Vi har långsiktiga kundrelationer genom hela kundens värdekedja, rådgivning och merförsäljning är en del av konsultens vardag och vi syns som rådgivande experter.",
+    "tips": [
+      "Nya eller fördjupade kundrelationer och möten med kunder",
+      "När du gav råd utöver uppdraget eller kunde sälja mer till en befintlig kund",
+      "Föreläsningar, artiklar, LinkedIn-inlägg eller andra sätt vi synts som experter"
+    ]
+  },
+  "skala_myllium": {
+    "mal": "Samverkan är en självklar del av hur vi vinner större uppdrag. Målet är minst ett stort uppdrag vunnet tillsammans med ett systerbolag och ett etablerat samarbete mellan bolagen.",
+    "tips": [
+      "Anbud eller uppdrag tillsammans med EnviroPlanning, Ecogain eller andra systerbolag",
+      "Möten, kontakter och samarbeten inom Myllium",
+      "Kunskapsutbyte som gett oss nya metoder eller leveranser"
+    ]
+  },
+  "datadriven_leverans": {
+    "mal": "AI och data är en självklar del av hur vi arbetar och levererar. Alla använder AI där det skapar värde, AI-agenter finns i våra arbetssätt och vi har fler fastprisprodukter och datadrivna leveranser.",
+    "tips": [
+      "Hur du eller gruppen har använt AI i leverans eller sälj – och vad det gav",
+      "AI-agenter, verktyg eller arbetssätt som testats eller införts",
+      "Fastprisprodukter, idéer om abonnemang eller löpande tjänster",
+      "Datadrivna leveranser som testats hos kund"
+    ]
+  },
+  "matbar_effekt": {
+    "mal": "Vi följer upp och visar vilken effekt vårt arbete får för kund, natur och samhälle. Under 2027 tar vi fram effektmål och publicerar vår första Calluna Impact Report.",
+    "tips": [
+      "Konkreta resultat av uppdrag, t.ex. åtgärder som genomförts eller natur som skyddats eller restaurerats",
+      "Exempel och siffror som kan bli underlag till Calluna Impact Report",
+      "Arbete med effektmål och uppföljning"
+    ]
+  },
+  "manniskor_kultur": {
+    "mal": "Vi är förstahandsvalet för landets bästa naturmiljöexperter, med hög trivsel och stolthet. Nära ledarskap, mentorskap och gemensamma metoder gör att kunskapen blir gemensam och att vi är trygga i rådgivarrollen.",
+    "tips": [
+      "Mentorskap, kompetensutbyte och lärande i projekt",
+      "Gemensamma metoder och mallar som tagits fram eller börjat användas",
+      "Kollegor som tagit nya steg, t.ex. i kundkontakt eller som rådgivare",
+      "Sådant som skapar trivsel, gemenskap och stolthet"
+    ]
+  },
+  "lonsam_tillvaxt": {
+    "mal": "God lönsamhet och en affär som bär året om. Vintermenyn är etablerad, praktiska åtgärder i naturen ger bättre beläggning, projektlönsamheten har ökat, kvalitetslöftet uppfylls och vi har rätt pris i anbud.",
+    "tips": [
+      "Vintermenyn och tjänster som ger beläggning året om",
+      "Praktiska åtgärder i naturen och längre kundresor",
+      "Planering, budgetuppföljning och projektlönsamhet",
+      "Kvalitetslöftet, prissättning i anbud och hur vi förbereder sommartoppen med Myllium och underkonsulter"
+    ]
+  }
+};
+
+function helpHtml(id){
+  const h = HELP[id];
+  if(!h) return '';
+  return `<div class="section-help"><p><strong>Målbild december 2027:</strong> ${escapeHtml(h.mal)}</p><p class="help-tips-label">Skriv gärna om:</p><ul>${h.tips.map(t=>`<li>${escapeHtml(t)}</li>`).join('')}</ul></div>`;
+}
 
 function getWeekKey(baseDate){
   const d = baseDate ? new Date(baseDate) : new Date();
@@ -431,6 +498,7 @@ async function renderAllSections(){
 
     card.innerHTML = `
       <h3>${s.title}</h3>
+      ${helpHtml(s.id)}
       ${fieldsHtml}
       <div class="saved-at" id="savedNote_${s.id}">${existing && existing.updatedAt ? `Senast sparat: ${new Date(existing.updatedAt).toLocaleString('sv-SE')}` : ''}</div>
     `;
