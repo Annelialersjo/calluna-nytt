@@ -356,7 +356,7 @@ const SECTIONS = [
   {id:'ekonomi', group:'Övriga avsnitt', title:'Ekonomi', type:'single'},
   {id:'it', group:'Övriga avsnitt', title:'IT', type:'single'},
   {id:'ledningssystemet', group:'Övriga avsnitt', title:'Vårt sätt att arbeta – Ledningssystemet', type:'single'},
-  {id:'marknadsledarskap', group:'Övriga avsnitt', title:'Marknadsledarskap – ökat kundfokus och försäljning', type:'single'},
+  {id:'marknadsledarskap', group:'Övriga avsnitt', title:'Marknadsledarskap – ökat kundfokus och försäljning', type:'subs', subs:[{key:'naringsliv', label:'Näringsliv'}, {key:'offentlig', label:'Offentlig sektor'}]},
   {id:'skala_myllium', group:'Övriga avsnitt', title:'Skala genom Myllium', type:'single'},
   {id:'datadriven_leverans', group:'Övriga avsnitt', title:'Datadriven leverans', type:'single'},
   {id:'matbar_effekt', group:'Övriga avsnitt', title:'Mätbar effekt', type:'single'},
@@ -491,6 +491,11 @@ async function renderAllSections(){
         <span class="subfield-tag">Kund &amp; försäljning</span>
         <textarea id="f_kund_${s.id}" placeholder="Skriv din text här...">${existing?escapeHtml(existing.kund||''):''}</textarea>
       `;
+    }else if(s.type === 'subs'){
+      fieldsHtml = s.subs.map(sub => `
+        <span class="subfield-tag">${escapeHtml(sub.label)}</span>
+        <textarea id="f_${sub.key}_${s.id}" placeholder="Skriv din text här...">${existing ? escapeHtml(existing[sub.key]||'') : ''}</textarea>
+      `).join('');
     }else{
       fieldsHtml = `
         <textarea id="f_text_${s.id}" placeholder="Skriv din text här...">${existing?escapeHtml(existing.text||''):''}</textarea>
@@ -532,6 +537,9 @@ async function saveSection(id, type){
   if(type==='double'){
     payload.leveranser = document.getElementById(`f_leveranser_${id}`).value.trim();
     payload.kund = document.getElementById(`f_kund_${id}`).value.trim();
+  }else if(type === 'subs'){
+    const sec = SECTIONS.find(x => x.id === id);
+    sec.subs.forEach(sub => { payload[sub.key] = document.getElementById(`f_${sub.key}_${id}`).value.trim(); });
   }else{
     payload.text = document.getElementById(`f_text_${id}`).value.trim();
   }
@@ -641,6 +649,25 @@ function renderCompiledBox(data){
         p.textContent = d.kund;
         box.appendChild(p);
       }
+    }else if(s.type === 'subs'){
+      const filled = s.subs.filter(sub => d[sub.key]);
+      if(!filled.length && !d.text) return;
+      anyContent = true;
+      const h = document.createElement('h3');
+      h.textContent = s.title;
+      box.appendChild(h);
+      if(d.text){ const p = document.createElement('p'); p.textContent = d.text; box.appendChild(p); }
+      filled.forEach(sub => {
+        const lbl = document.createElement('p');
+        const em = document.createElement('em');
+        em.textContent = sub.label;
+        lbl.appendChild(em);
+        lbl.style.marginBottom = '2px';
+        box.appendChild(lbl);
+        const p = document.createElement('p');
+        p.textContent = d[sub.key];
+        box.appendChild(p);
+      });
     }else{
       if(!d.text) return;
       anyContent = true;
