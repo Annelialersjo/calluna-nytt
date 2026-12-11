@@ -217,7 +217,8 @@
   }
   .compiled-box h3{
     color:var(--ljunglila-dark);
-    font-size:0.95rem;
+    font-size:1em;
+    font-weight:bold;
     margin:16px 0 4px;
   }
   .compiled-box h3:first-child{margin-top:0;}
@@ -659,7 +660,17 @@ function renderCompiledBox(data){
 async function copyCompiled(){
   const box = document.getElementById('compiledBox');
   const statusMsg = document.getElementById('compileStatusMsg');
-  const htmlContent = box.innerHTML;
+  // Rubriker kopieras som fetstilt stycke i samma storlek som brödtexten,
+  // så att de inte får mottagarens rubrikformat (t.ex. Rubrik 3 i Outlook/Word).
+  const clone = box.cloneNode(true);
+  clone.querySelectorAll('h3').forEach(h=>{
+    const p = document.createElement('p');
+    const b = document.createElement('strong');
+    b.textContent = h.textContent;
+    p.appendChild(b);
+    h.replaceWith(p);
+  });
+  const htmlContent = clone.innerHTML;
   const plainText = box.innerText;
   try{
     if(navigator.clipboard && window.ClipboardItem){
